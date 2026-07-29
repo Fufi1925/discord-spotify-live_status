@@ -1,0 +1,22 @@
+{
+  "name": "discord-lyrics-status",
+  "version": "1.0.0",
+  "description": "Echtzeit Spotify-Lyrics als Discord-Status — made by Fufi",
+  "type": "module",
+  "main": "src/index.js",
+  "author": "Fufi",
+  "license": "MIT",
+  "scripts": {
+    "start": "node src/index.js",
+    "dev": "node --watch src/index.js",
+    "build": "node build.mjs"
+  },
+  "dependencies": {
+    "dotenv": "^16.3.1",
+    "express": "^4.18.2"
+  },
+  "devDependencies": {
+    "@yao-pkg/pkg": "^5.11.5",
+    "esbuild": "^0.25.0"
+  }
+}
