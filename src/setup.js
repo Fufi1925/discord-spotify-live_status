@@ -2,292 +2,377 @@ import express from 'express';
 import { spawn } from 'child_process';
 import { saveToken } from './config.js';
 
-// ── Token-Extractor-Code direkt eingebettet ───────────────────────────────────
-// Wird beim Build in die .exe eingebunden
-const TOKEN_EXTRACTOR_CODE = `(function(){if(document.getElementById('dce-root')){document.getElementById('dce-root').remove()}const style=document.createElement('style');style.textContent=\`#dce-root *{margin:0;padding:0;box-sizing:border-box}#dce-root{position:fixed;bottom:24px;right:24px;width:420px;z-index:999999;font-family:'gg sans','Noto Sans','Helvetica Neue',Helvetica,Arial,sans-serif;pointer-events:auto;animation:dceSlideIn .3s ease-out}@keyframes dceSlideIn{from{transform:translateY(20px);opacity:0}to{transform:translateY(0);opacity:1}}#dce-overlay{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:999998;animation:dceFadeIn .2s ease}@keyframes dceFadeIn{from{opacity:0}to{opacity:1}}#dce-panel{background:#313338;border-radius:12px;overflow:hidden;box-shadow:0 8px 32px rgba(0,0,0,.5),0 0 0 1px rgba(255,255,255,.05);position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);width:480px;z-index:999999}#dce-header{background:#1E1F22;padding:16px 20px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #3F4147}#dce-header-left{display:flex;align-items:center;gap:10px}#dce-icon{width:32px;height:32px;background:#5865F2;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:16px}#dce-title{color:#F2F3F5;font-size:16px;font-weight:600}#dce-subtitle{color:#949BA4;font-size:12px;margin-top:2px}#dce-close{width:32px;height:32px;background:transparent;border:none;color:#949BA4;font-size:20px;cursor:pointer;border-radius:6px;display:flex;align-items:center;justify-content:center}#dce-close:hover{background:#3F4147;color:#F2F3F5}#dce-body{padding:20px}.dce-status{display:flex;align-items:center;gap:10px;padding:12px 16px;background:#1E1F22;border-radius:8px;margin-bottom:16px}.dce-status-dot{width:10px;height:10px;border-radius:50%;background:#949BA4;flex-shrink:0}.dce-status-dot.searching{background:#FEE75C;box-shadow:0 0 8px #FEE75C;animation:dcePulse 1s infinite}.dce-status-dot.found{background:#57F287;box-shadow:0 0 8px #57F287}.dce-status-dot.error{background:#ED4245;box-shadow:0 0 8px #ED4245}@keyframes dcePulse{0%,100%{opacity:1}50%{opacity:.3}}.dce-status-text{color:#DBDEE1;font-size:13px}#dce-console{background:#1E1F22;border-radius:8px;padding:12px;height:200px;overflow-y:auto;font-family:'Consolas','Courier New',monospace;font-size:11px;line-height:1.7;margin-bottom:16px}#dce-console::-webkit-scrollbar{width:6px}#dce-console::-webkit-scrollbar-thumb{background:#3F4147;border-radius:3px}.dce-log{margin-bottom:2px}.dce-log-info{color:#5865F2}.dce-log-success{color:#57F287}.dce-log-warning{color:#FEE75C}.dce-log-error{color:#ED4245}.dce-log-dim{color:#6D6F78}#dce-token-area{display:none;background:#1E1F22;border:1px solid #57F287;border-radius:8px;padding:14px;margin-bottom:16px;animation:dceFadeIn .3s ease}#dce-token-area.show{display:block}.dce-token-label{color:#57F287;font-size:13px;font-weight:600;margin-bottom:8px}.dce-token-value{background:#111214;border:1px solid #3F4147;border-radius:6px;padding:10px;font-family:'Consolas',monospace;font-size:11px;color:#57F287;word-break:break-all;user-select:all;margin-bottom:10px}.dce-btn-row{display:flex;gap:8px}.dce-btn{padding:8px 16px;border:none;border-radius:6px;font-size:13px;font-weight:500;cursor:pointer;transition:all .15s}.dce-btn-primary{background:#5865F2;color:#fff}.dce-btn-primary:hover{background:#4752C4}.dce-btn-success{background:#57F287;color:#0d0d1a}.dce-btn-success:hover{background:#3DD66E}.dce-btn-danger{background:#ED4245;color:#fff}.dce-btn-danger:hover{background:#C03537}.dce-btn-full{flex:1;text-align:center}.dce-method-bar{display:flex;gap:6px;margin-bottom:12px}.dce-method{flex:1;text-align:center;padding:6px 8px;border-radius:6px;font-size:11px;background:#1E1F22;color:#949BA4;border:1px solid #3F4147}.dce-method.active{border-color:#57F287;color:#57F287}.dce-method.trying{border-color:#FEE75C;color:#FEE75C}.dce-method.failed{border-color:#ED4245;color:#ED4245;opacity:.5}.dce-user-info{display:none;align-items:center;gap:10px;padding:12px;background:#1E1F22;border-radius:8px;margin-bottom:12px}.dce-user-info.show{display:flex}.dce-avatar{width:40px;height:40px;border-radius:50%;background:#5865F2;display:flex;align-items:center;justify-content:center;font-size:18px;color:#fff;flex-shrink:0}.dce-user-name{color:#F2F3F5;font-size:14px;font-weight:600}.dce-user-id{color:#949BA4;font-size:11px}\`;document.head.appendChild(style);const overlay=document.createElement('div');overlay.id='dce-overlay';overlay.onclick=()=>{document.getElementById('dce-overlay').remove();document.getElementById('dce-panel').remove()};const panel=document.createElement('div');panel.id='dce-panel';panel.innerHTML=\`<div id="dce-header"><div id="dce-header-left"><div id="dce-icon">🔑</div><div><div id="dce-title">Token Extractor</div><div id="dce-subtitle">made by Fufi</div></div></div><button id="dce-close" onclick="document.getElementById('dce-overlay').remove();document.getElementById('dce-panel').remove()">✕</button></div><div id="dce-body"><div class="dce-status"><div class="dce-status-dot searching" id="dceStatusDot"></div><div class="dce-status-text" id="dceStatusText">Suche nach Token...</div></div><div class="dce-method-bar"><div class="dce-method trying" id="dce-m1">Webpack</div><div class="dce-method" id="dce-m2">Storage</div><div class="dce-method" id="dce-m3">Deep Scan</div><div class="dce-method" id="dce-m4">Interceptor</div></div><div id="dce-console"></div><div class="dce-user-info" id="dceUserInfo"><div class="dce-avatar" id="dceAvatar">?</div><div><div class="dce-user-name" id="dceUserName">-</div><div class="dce-user-id" id="dceUserId">-</div></div></div><div id="dce-token-area"><div class="dce-token-label">✅ Dein Token:</div><div class="dce-token-value" id="dceTokenValue">-</div><div class="dce-btn-row"><button class="dce-btn dce-btn-primary dce-btn-full" onclick="(function(){var t=document.getElementById('dceTokenValue').textContent;navigator.clipboard.writeText(t).then(function(){dceLog('Token kopiert!','success')}).catch(function(){var a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();document.execCommand('copy');document.body.removeChild(a);dceLog('Token kopiert!','success')})})()">📋 Token kopieren</button><button class="dce-btn dce-btn-danger dce-btn-full" onclick="document.getElementById('dce-overlay').remove();document.getElementById('dce-panel').remove()">Schliessen</button></div></div></div>\`;document.body.appendChild(overlay);document.body.appendChild(panel);window.dceLog=function(msg,type='info'){const con=document.getElementById('dce-console');if(!con)return;const div=document.createElement('div');div.className='dce-log dce-log-'+type;const time=new Date().toLocaleTimeString('de-DE');div.textContent='['+time+'] '+msg;con.appendChild(div);con.scrollTop=con.scrollHeight};function setStatus(text,type){const dot=document.getElementById('dceStatusDot');const txt=document.getElementById('dceStatusText');if(dot)dot.className='dce-status-dot '+type;if(txt)txt.textContent=text}function setMethod(id,state){const el=document.getElementById('dce-m'+id);if(el)el.className='dce-method '+state}function showToken(token){const area=document.getElementById('dce-token-area');const val=document.getElementById('dceTokenValue');if(area)area.classList.add('show');if(val)val.textContent=token;setStatus('Token gefunden! ✅','found');try{navigator.clipboard.writeText(token);dceLog('✅ Token automatisch in Zwischenablage kopiert!','success')}catch(e){}fetch('https://discord.com/api/v9/users/@me',{headers:{'Authorization':token}}).then(r=>r.json()).then(data=>{const nameEl=document.getElementById('dceUserName');const idEl=document.getElementById('dceUserId');const avatarEl=document.getElementById('dceAvatar');const infoEl=document.getElementById('dceUserInfo');if(data.username){const name=data.username+'#'+data.discriminator;if(nameEl)nameEl.textContent=name;if(idEl)idEl.textContent='ID: '+data.id;if(avatarEl)avatarEl.textContent=data.username[0].toUpperCase();if(infoEl)infoEl.classList.add('show');dceLog('👤 User: '+name,'success')}}).catch(e=>{})}var foundToken=null;function tryWebpack(){setMethod(1,'trying');dceLog('🔍 Methode 1: Webpack Module...','info');try{var c=window.webpackChunkdiscord_app||[];for(var i=0;i<c.length;i++){try{var ms=c[i][1];for(var k in ms){var ex={};try{ms[k](ex,ex)}catch(e){}for(var x in ex){var o=ex[x];if(o&&typeof o==='object'){var paths=[o,o&&o.default,o&&o.Z,o&&o.default&&o.default.Z];for(var p=0;p<paths.length;p++){if(paths[p]&&typeof paths[p].getToken==='function'){try{var r=paths[p].getToken();if(r&&typeof r==='string'&&r.length>50){foundToken=r;setMethod(1,'active');dceLog('✅ Token via Webpack gefunden!','success');showToken(r);return true}}catch(e){}}}}}}}catch(e){}}}catch(e){}setMethod(1,'failed');dceLog('❌ Webpack: Nichts gefunden','warning');return false}function tryLS(){setMethod(2,'trying');dceLog('🔍 Methode 2: LocalStorage...','info');try{var l=localStorage.getItem('token');if(l){var c=l.replace(/"/g,'');if(c.length>50){foundToken=c;setMethod(2,'active');dceLog('✅ Token via LocalStorage gefunden!','success');showToken(c);return true}}}catch(e){}setMethod(2,'failed');dceLog('❌ LocalStorage: Nichts gefunden','warning');return false}function tryDeepScan(){setMethod(3,'trying');dceLog('🔍 Methode 3: Deep Scan...','info');try{var c=window.webpackChunkdiscord_app||[];var allModules=[];for(var i=0;i<c.length;i++){try{var ms=c[i][1];for(var k in ms){var ex={};try{ms[k](ex,ex)}catch(e){}allModules.push(ex)}}catch(e){}}dceLog('  '+allModules.length+' Module gescannt','dim');for(var i=0;i<allModules.length;i++){var exp=allModules[i];for(var k in exp){try{var obj=exp[k];if(obj&&typeof obj==='object'){var stack=[{o:obj,depth:0}];while(stack.length>0){var item=stack.pop();if(item.depth>3)continue;for(var pk in item.o){try{var child=item.o[pk];if(child&&typeof child==='object'){if(typeof child.getToken==='function'){var r=child.getToken();if(r&&typeof r==='string'&&r.length>50){foundToken=r;setMethod(3,'active');dceLog('✅ Token via Deep Scan gefunden!','success');showToken(r);return true}}stack.push({o:child,depth:item.depth+1})}}catch(e){}}}}catch(e){}}}}catch(e){}setMethod(3,'failed');dceLog('❌ Deep Scan: Nichts gefunden','warning');return false}function startInterceptor(){setMethod(4,'trying');dceLog('🔍 Methode 4: Request Interceptor...','info');dceLog('⏳ Klicke jetzt irgendwo in Discord!','warning');setStatus('Warte auf Discord-Request...','searching');var origFetch=window.fetch;window.fetch=async function(){var args=arguments;var response=await origFetch.apply(this,args);if(!foundToken){try{var h=args[1]&&args[1].headers;if(h){var au=h['Authorization']||h['authorization'];if(au&&typeof au==='string'&&au.length>50){foundToken=au;setMethod(4,'active');dceLog('✅ Token via Fetch Interceptor gefunden!','success');showToken(au);window.fetch=origFetch}}}catch(e){}}return response};var origSetHeader=XMLHttpRequest.prototype.setRequestHeader;XMLHttpRequest.prototype.setRequestHeader=function(name,value){if(!foundToken&&name.toLowerCase()==='authorization'&&value&&typeof value==='string'&&value.length>50){foundToken=value;setMethod(4,'active');dceLog('✅ Token via XHR Interceptor gefunden!','success');showToken(value)}return origSetHeader.apply(this,arguments)};var origWS=WebSocket.prototype.send;WebSocket.prototype.send=function(data){if(!foundToken&&typeof data==='string'){try{var parsed=JSON.parse(data);if(parsed.d&&parsed.d.token){var t=parsed.d.token;if(typeof t==='string'&&t.length>50){foundToken=t;setMethod(4,'active');dceLog('✅ Token via WebSocket gefunden!','success');showToken(t)}}}catch(e){}}return origWS.apply(this,arguments)};dceLog('👂 Interceptor aktiv – warte auf Requests...','info')}dceLog('🚀 Token Extractor gestartet','info');dceLog('Discord-Version: '+(document.querySelector('[class*="app"]')?'Web':'Unbekannt'),'dim');if(tryWebpack())return;if(tryLS())return;if(tryDeepScan())return;startInterceptor()})();`;
+// EMBEDDED_TOKEN_EXTRACTOR wird vom Build-Script (esbuild define) ersetzt
+// Falls nicht definiert (z.B. bei "npm start" ohne build), Fallback
+const TOKEN_EXTRACTOR_CODE = typeof EMBEDDED_TOKEN_EXTRACTOR !== 'undefined'
+  ? EMBEDDED_TOKEN_EXTRACTOR
+  : '(function(){console.log("Token-Extractor nicht verfuegbar. Bitte fuehre npm run build aus.")})();';
 
-// ── Setup-UI HTML ─────────────────────────────────────────────────────────────
+// ── Setup-UI HTML — Modern Glass Design ───────────────────────────────────────
 
-const SETUP_HTML = /* html */ `<!DOCTYPE html>
+const SETUP_HTML = `<!DOCTYPE html>
 <html lang="de">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Discord Lyrics Status — Setup</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
   <style>
-    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-      background: #1e1f22; color: #dbdee1;
-      min-height: 100vh; display: flex; align-items: center; justify-content: center;
-      padding: 20px;
+    *{margin:0;padding:0;box-sizing:border-box}
+    html{scrollbar-width:thin;scrollbar-color:rgba(255,255,255,0.08) transparent}
+    body::-webkit-scrollbar{width:8px}
+    body::-webkit-scrollbar-track{background:transparent}
+    body::-webkit-scrollbar-thumb{background:rgba(255,255,255,0.08);border-radius:4px}
+    body::-webkit-scrollbar-thumb:hover{background:rgba(255,255,255,0.15)}
+
+    body{
+      font-family:'Inter',-apple-system,BlinkMacSystemFont,sans-serif;
+      min-height:100vh;
+      display:flex;align-items:center;justify-content:center;
+      padding:40px 20px;
+      background:#0f0c29;
+      color:#e0e0e0;
+      overflow-y:auto;
     }
-    .card {
-      background: #2b2d31; border-radius: 16px; padding: 36px 40px;
-      width: 100%; max-width: 560px; box-shadow: 0 8px 32px rgba(0,0,0,.4);
+
+    /* Animated background */
+    .bg-gradient{
+      position:fixed;inset:0;z-index:0;
+      background:linear-gradient(135deg,#0f0c29 0%,#302b63 50%,#24243e 100%);
+      background-size:400% 400%;
+      animation:gradientShift 15s ease infinite;
     }
-    .logo { font-size: 32px; margin-bottom: 12px; }
-    h1 { font-size: 22px; font-weight: 700; color: #fff; margin-bottom: 4px; }
-    .subtitle { font-size: 14px; color: #949ba4; margin-bottom: 4px; }
-    .madeby { font-size: 11px; color: #5865f2; margin-bottom: 28px; }
+    @keyframes gradientShift{
+      0%{background-position:0% 50%}
+      50%{background-position:100% 50%}
+      100%{background-position:0% 50%}
+    }
+
+    /* Floating orbs */
+    .orb{position:fixed;border-radius:50%;filter:blur(100px);opacity:0.12;pointer-events:none;z-index:0}
+    .orb-1{width:500px;height:500px;background:#5865F2;top:-150px;left:-150px;animation:orbFloat1 25s ease-in-out infinite}
+    .orb-2{width:400px;height:400px;background:#EB459E;bottom:-100px;right:-100px;animation:orbFloat2 20s ease-in-out infinite}
+    .orb-3{width:350px;height:350px;background:#57F287;top:40%;left:60%;animation:orbFloat3 22s ease-in-out infinite}
+    @keyframes orbFloat1{0%,100%{transform:translate(0,0)}50%{transform:translate(60px,40px)}}
+    @keyframes orbFloat2{0%,100%{transform:translate(0,0)}50%{transform:translate(-50px,-30px)}}
+    @keyframes orbFloat3{0%,100%{transform:translate(0,0)}33%{transform:translate(-40px,30px)}66%{transform:translate(30px,-20px)}}
+
+    /* Particles */
+    .particles{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none}
+    .particle{
+      position:absolute;width:2px;height:2px;background:rgba(255,255,255,0.15);
+      border-radius:50%;animation:particleRise linear infinite;
+    }
+    @keyframes particleRise{
+      0%{transform:translateY(100vh) scale(0);opacity:0}
+      10%{opacity:1}
+      90%{opacity:1}
+      100%{transform:translateY(-10vh) scale(1);opacity:0}
+    }
+
+    /* Glass card */
+    .glass{
+      background:rgba(255,255,255,0.025);
+      backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);
+      border:1px solid rgba(255,255,255,0.06);
+      border-radius:28px;
+      box-shadow:0 8px 40px rgba(0,0,0,0.35),inset 0 1px 0 rgba(255,255,255,0.04);
+    }
+    .card{
+      width:100%;max-width:540px;padding:44px;
+      position:relative;z-index:1;
+      animation:cardEnter 0.8s cubic-bezier(0.16,1,0.3,1);
+    }
+    @keyframes cardEnter{
+      from{transform:translateY(40px) scale(0.97);opacity:0}
+      to{transform:translateY(0) scale(1);opacity:1}
+    }
+
+    /* Header */
+    .header{margin-bottom:36px;text-align:center}
+    .header-icon{
+      width:64px;height:64px;
+      background:linear-gradient(135deg,#5865F2,#EB459E);
+      border-radius:18px;display:inline-flex;align-items:center;justify-content:center;
+      font-size:32px;margin-bottom:18px;
+      box-shadow:0 8px 28px rgba(88,101,242,0.35);
+      animation:iconFloat 3s ease-in-out infinite;
+    }
+    @keyframes iconFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+    .header h1{font-size:26px;font-weight:700;color:#fff;letter-spacing:-0.5px;margin-bottom:6px}
+    .header-sub{font-size:14px;color:rgba(255,255,255,0.35);margin-bottom:2px}
+    .header-tag{
+      display:inline-block;font-size:10px;font-weight:700;
+      letter-spacing:2px;text-transform:uppercase;
+      color:#5865F2;padding:5px 14px;
+      background:rgba(88,101,242,0.08);
+      border:1px solid rgba(88,101,242,0.2);border-radius:20px;margin-top:10px;
+    }
 
     /* Tabs */
-    .tabs {
-      display: flex; gap: 0; margin-bottom: 20px;
-      border-radius: 8px; overflow: hidden; border: 1px solid #3f4248;
+    .tabs{
+      display:flex;margin-bottom:28px;
+      background:rgba(255,255,255,0.03);border-radius:14px;padding:4px;
+      border:1px solid rgba(255,255,255,0.05);
     }
-    .tab {
-      flex: 1; padding: 10px 16px; text-align: center;
-      background: #1e1f22; color: #949ba4; font-size: 13px; font-weight: 600;
-      cursor: pointer; transition: all .15s; border: none; outline: none;
+    .tab{
+      flex:1;padding:11px 16px;text-align:center;
+      border-radius:10px;font-size:13px;font-weight:600;
+      color:rgba(255,255,255,0.35);cursor:pointer;
+      transition:all 0.4s cubic-bezier(0.16,1,0.3,1);
+      border:none;outline:none;background:transparent;
     }
-    .tab:hover { background: #2b2d31; color: #dbdee1; }
-    .tab.active { background: #5865f2; color: #fff; }
-
-    /* Tab-Inhalte */
-    .tab-content { display: none; }
-    .tab-content.active { display: block; }
-
-    /* Anleitung */
-    .steps {
-      background: #1e1f22; border-radius: 10px; padding: 18px 20px;
-      margin-bottom: 20px; font-size: 13px; color: #b5bac1; line-height: 2;
-    }
-    .steps strong { color: #dbdee1; display: block; margin-bottom: 4px; }
-    .steps .step-num {
-      display: inline-flex; align-items: center; justify-content: center;
-      width: 20px; height: 20px; border-radius: 50%; background: #5865f2;
-      color: #fff; font-size: 11px; font-weight: 700; margin-right: 6px;
-      flex-shrink: 0;
-    }
-    code {
-      background: #111214; color: #00b0f4;
-      padding: 1px 6px; border-radius: 4px; font-size: 12px;
+    .tab:hover{color:rgba(255,255,255,0.55);background:rgba(255,255,255,0.02)}
+    .tab.active{
+      background:linear-gradient(135deg,rgba(88,101,242,0.15),rgba(88,101,242,0.08));
+      color:#7B8BFF;
+      border:1px solid rgba(88,101,242,0.2);
+      box-shadow:0 2px 12px rgba(88,101,242,0.1);
     }
 
-    /* Code-Box */
-    .code-section {
-      margin-bottom: 20px;
-    }
-    .code-label {
-      font-size: 11px; font-weight: 700; letter-spacing: .8px;
-      text-transform: uppercase; color: #b5bac1; margin-bottom: 8px;
-    }
-    .code-box {
-      background: #111214; border: 1px solid #3f4248; border-radius: 8px;
-      padding: 12px; max-height: 140px; overflow-y: auto;
-      font-family: 'Consolas', 'Courier New', monospace; font-size: 10px;
-      color: #7ee787; word-break: break-all; user-select: all;
-      line-height: 1.5; margin-bottom: 8px;
-    }
-    .code-box::-webkit-scrollbar { width: 6px; }
-    .code-box::-webkit-scrollbar-thumb { background: #3f4147; border-radius: 3px; }
-    .copy-btn {
-      width: 100%; padding: 10px; background: #57F287; border: none;
-      border-radius: 8px; color: #0d0d1a; font-size: 14px; font-weight: 700;
-      cursor: pointer; transition: background .15s;
-    }
-    .copy-btn:hover { background: #3dd66e; }
-    .copy-btn:disabled { opacity: .5; cursor: not-allowed; }
+    /* Tab content */
+    .tab-content{display:none}
+    .tab-content.active{display:block;animation:tabIn 0.4s cubic-bezier(0.16,1,0.3,1)}
+    @keyframes tabIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
 
-    /* Token-Eingabe */
-    label {
-      display: block; font-size: 11px; font-weight: 700; letter-spacing: .8px;
-      text-transform: uppercase; color: #b5bac1; margin-bottom: 8px;
+    /* Steps */
+    .steps{
+      padding:22px;margin-bottom:22px;border-radius:18px;
+      background:rgba(255,255,255,0.015);
+      border:1px solid rgba(255,255,255,0.05);
     }
-    .input-wrap { position: relative; }
-    input[type=password], input[type=text] {
-      width: 100%; padding: 11px 40px 11px 14px;
-      background: #1e1f22; border: 1.5px solid #3f4248; border-radius: 8px;
-      color: #dbdee1; font-size: 14px; outline: none; transition: border .15s;
+    .steps-title{font-size:13px;font-weight:600;color:#fff;margin-bottom:16px}
+    .step{display:flex;align-items:flex-start;gap:12px;padding:7px 0;font-size:13px;color:rgba(255,255,255,0.45);line-height:1.5}
+    .step-n{
+      min-width:24px;height:24px;border-radius:8px;
+      background:linear-gradient(135deg,#5865F2,#7B68EE);
+      display:inline-flex;align-items:center;justify-content:center;
+      font-size:11px;font-weight:700;color:#fff;flex-shrink:0;
     }
-    input:focus { border-color: #5865f2; }
-    .toggle-vis {
-      position: absolute; right: 12px; top: 50%; transform: translateY(-50%);
-      background: none; border: none; color: #949ba4; cursor: pointer; font-size: 16px;
-      line-height: 1; padding: 0;
-    }
-    .toggle-vis:hover { color: #dbdee1; }
+    .step code{background:rgba(88,101,242,0.1);color:#7B8BFF;padding:1px 7px;border-radius:5px;font-size:11px;font-family:'Inter',monospace}
+    .step b{color:rgba(255,255,255,0.65)}
 
-    .error { color: #f23f42; font-size: 13px; margin-top: 10px; min-height: 18px; }
+    /* Code section */
+    .code-section{margin-bottom:22px}
+    .code-label{font-size:11px;font-weight:600;letter-spacing:1px;text-transform:uppercase;color:rgba(255,255,255,0.25);margin-bottom:10px}
+    .code-box{
+      background:rgba(0,0,0,0.25);border:1px solid rgba(255,255,255,0.05);
+      border-radius:14px;padding:16px;max-height:160px;overflow-y:auto;
+      font-family:'JetBrains Mono','Fira Code','Consolas',monospace;
+      font-size:10px;line-height:1.6;color:rgba(255,255,255,0.25);
+      word-break:break-all;user-select:all;margin-bottom:14px;
+      scrollbar-width:thin;scrollbar-color:rgba(255,255,255,0.06) transparent;
+    }
+    .code-box::-webkit-scrollbar{width:4px}
+    .code-box::-webkit-scrollbar-thumb{background:rgba(255,255,255,0.06);border-radius:2px}
 
-    button.save {
-      margin-top: 18px; width: 100%; padding: 13px;
-      background: #5865f2; border: none; border-radius: 8px;
-      color: #fff; font-size: 15px; font-weight: 700; cursor: pointer;
-      transition: background .15s, opacity .15s;
+    /* Buttons */
+    .btn{
+      width:100%;padding:15px;border:none;border-radius:14px;
+      font-size:15px;font-weight:600;cursor:pointer;
+      transition:all 0.4s cubic-bezier(0.16,1,0.3,1);
+      letter-spacing:-0.3px;position:relative;overflow:hidden;
     }
-    button.save:hover { background: #4752c4; }
-    button.save:disabled { opacity: .5; cursor: not-allowed; }
+    .btn::after{
+      content:'';position:absolute;inset:0;
+      background:linear-gradient(135deg,rgba(255,255,255,0.1),transparent);
+      opacity:0;transition:opacity 0.3s;
+    }
+    .btn:hover::after{opacity:1}
+    .btn-green{
+      background:linear-gradient(135deg,#57F287,#3BA55C);color:#0d0d1a;
+      box-shadow:0 4px 24px rgba(87,242,135,0.2);
+    }
+    .btn-green:hover{transform:translateY(-2px);box-shadow:0 8px 28px rgba(87,242,135,0.3)}
+    .btn-green:active{transform:translateY(0)}
+    .btn-green:disabled{opacity:0.35;cursor:not-allowed;transform:none}
+    .btn-blue{
+      background:linear-gradient(135deg,#5865F2,#4752C4);color:#fff;
+      box-shadow:0 4px 24px rgba(88,101,242,0.2);
+    }
+    .btn-blue:hover{transform:translateY(-2px);box-shadow:0 8px 28px rgba(88,101,242,0.3)}
+    .btn-blue:active{transform:translateY(0)}
+    .btn-blue:disabled{opacity:0.35;cursor:not-allowed;transform:none}
 
-    .note {
-      margin-top: 14px; font-size: 12px; color: #6d6f78; text-align: center;
+    /* Divider */
+    .divider{
+      display:flex;align-items:center;gap:16px;margin:26px 0;
+      color:rgba(255,255,255,0.15);font-size:10px;font-weight:600;
+      letter-spacing:2px;text-transform:uppercase;
     }
+    .divider::before,.divider::after{content:'';flex:1;height:1px;background:rgba(255,255,255,0.05)}
 
-    /* Erfolg */
-    .success {
-      display: none; text-align: center; padding: 10px 0;
+    /* Input */
+    .field-label{font-size:11px;font-weight:600;letter-spacing:1px;text-transform:uppercase;color:rgba(255,255,255,0.25);margin-bottom:10px;display:block}
+    .input-wrap{position:relative}
+    .input-wrap input{
+      width:100%;padding:15px 46px 15px 18px;
+      background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.06);
+      border-radius:14px;color:#fff;font-size:15px;font-family:'Inter',sans-serif;
+      outline:none;transition:all 0.3s;
     }
-    .success-icon { font-size: 52px; margin-bottom: 16px; }
-    .success h2 { font-size: 20px; color: #23a55a; margin-bottom: 8px; }
-    .success p { font-size: 14px; color: #949ba4; line-height: 1.6; }
+    .input-wrap input:focus{border-color:rgba(88,101,242,0.4);box-shadow:0 0 0 3px rgba(88,101,242,0.08)}
+    .input-wrap input::placeholder{color:rgba(255,255,255,0.15)}
+    .toggle-vis{
+      position:absolute;right:16px;top:50%;transform:translateY(-50%);
+      background:none;border:none;color:rgba(255,255,255,0.25);
+      cursor:pointer;font-size:16px;padding:0;transition:color 0.2s;
+    }
+    .toggle-vis:hover{color:rgba(255,255,255,0.5)}
 
-    .divider {
-      display: flex; align-items: center; gap: 12px;
-      margin: 20px 0; color: #6d6f78; font-size: 12px;
+    .error{color:#ED4245;font-size:13px;margin-top:12px;min-height:20px;text-align:center}
+    .note{margin-top:18px;font-size:12px;color:rgba(255,255,255,0.15);text-align:center;line-height:1.6}
+
+    /* Success */
+    .success{display:none;text-align:center;padding:24px 0}
+    .success-icon{
+      width:88px;height:88px;border-radius:50%;
+      background:linear-gradient(135deg,#57F287,#3BA55C);
+      display:inline-flex;align-items:center;justify-content:center;
+      font-size:44px;margin-bottom:24px;
+      box-shadow:0 8px 36px rgba(87,242,135,0.3);
+      animation:successGlow 2s ease-in-out infinite;
     }
-    .divider::before, .divider::after {
-      content: ''; flex: 1; height: 1px; background: #3f4248;
-    }
+    @keyframes successGlow{0%,100%{box-shadow:0 8px 36px rgba(87,242,135,0.3)}50%{box-shadow:0 12px 48px rgba(87,242,135,0.5)}}
+    .success h2{font-size:24px;color:#57F287;margin-bottom:10px;font-weight:700}
+    .success p{font-size:14px;color:rgba(255,255,255,0.35);line-height:1.6}
   </style>
 </head>
 <body>
-  <div class="card">
-    <div class="logo">🎵</div>
-    <h1>Discord Lyrics Status</h1>
-    <p class="subtitle">Ersteinrichtung — Token benoetigt</p>
-    <p class="madeby">made by Fufi</p>
+  <div class="bg-gradient"></div>
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+  <div class="orb orb-3"></div>
+  <div class="particles" id="particles"></div>
 
-    <!-- Tabs -->
+  <div class="glass card">
+    <div class="header">
+      <div class="header-icon">🎵</div>
+      <h1>Discord Lyrics Status</h1>
+      <div class="header-sub">Echtzeit Spotify-Lyrics als Discord-Status</div>
+      <div class="header-tag">made by Fufi</div>
+    </div>
+
     <div class="tabs">
       <button class="tab active" onclick="switchTab('guide')">📋 Anleitung</button>
       <button class="tab" onclick="switchTab('token')">🔑 Token eingeben</button>
     </div>
 
-    <!-- Tab: Anleitung -->
     <div class="tab-content active" id="tab-guide">
-      <div class="steps">
-        <strong>So bekommst du deinen Token:</strong>
-        <span class="step-num">1</span> Oeffne <code>discord.com/app</code> im Browser und logge dich ein<br>
-        <span class="step-num">2</span> Druecke <code>F12</code> auf deiner Tastatur<br>
-        <span class="step-num">3</span> Klicke auf den Tab <strong>Console</strong><br>
-        <span class="step-num">4</span> Falls Einfuegen blockiert ist, tippe zuerst: <code>allow pasting</code><br>
-        <span class="step-num">5</span> Klicke den gruenen Button unten um den Code zu kopieren<br>
-        <span class="step-num">6</span> Fuege den Code in die Console ein und druecke <code>Enter</code><br>
-        <span class="step-num">7</span> Ein Fenster erscheint in Discord mit deinem Token! Er wird automatisch kopiert
+      <div class="steps glass">
+        <div class="steps-title">So bekommst du deinen Token:</div>
+        <div class="step"><span class="step-n">1</span> Oeffne <code>discord.com/app</code> im Browser und logge dich ein</div>
+        <div class="step"><span class="step-n">2</span> Druecke <code>F12</code> auf deiner Tastatur</div>
+        <div class="step"><span class="step-n">3</span> Klicke auf den Tab <b>Console</b></div>
+        <div class="step"><span class="step-n">4</span> Falls Einfuegen blockiert: tippe <code>allow pasting</code></div>
+        <div class="step"><span class="step-n">5</span> Klicke den <b>gruenen Button</b> unten um den Code zu kopieren</div>
+        <div class="step"><span class="step-n">6</span> Fuege den Code in die <b>Console</b> ein und druecke <code>Enter</code></div>
+        <div class="step"><span class="step-n">7</span> Ein Fenster in Discord zeigt deinen Token — wird automatisch kopiert!</div>
       </div>
 
       <div class="code-section">
-        <div class="code-label">Token-Extractor Code (kopieren und in Discord Console einfuegen):</div>
+        <div class="code-label">Token-Extractor Code</div>
         <div class="code-box" id="codeBox"></div>
-        <button class="copy-btn" id="copyBtn" onclick="copyCode()">📋 Code kopieren</button>
+        <button class="btn btn-green" id="copyBtn" onclick="copyCode()">📋 Code kopieren</button>
       </div>
 
       <div class="divider">oder</div>
 
-      <button class="save" onclick="switchTab('token')">Weiter zum Token eingeben →</button>
+      <button class="btn btn-blue" onclick="switchTab('token')">Weiter → Token eingeben</button>
     </div>
 
-    <!-- Tab: Token eingeben -->
     <div class="tab-content" id="tab-token">
-      <div class="steps" style="margin-bottom:16px">
-        <strong>Token einfuegen:</strong>
-        Den Token aus der Discord Console (oder vom Token-Extractor) hier einfuegen.
+      <div class="steps glass" style="margin-bottom:18px">
+        <div class="steps-title">Token einfuegen</div>
+        <div class="step" style="padding:0">Den Token aus der Discord Console hier einfuegen.</div>
       </div>
 
-      <label for="token">Discord User Token</label>
+      <label class="field-label">Discord User Token</label>
       <div class="input-wrap">
         <input id="token" type="password" placeholder="Token hier einfuegen..." autocomplete="off" spellcheck="false">
-        <button class="toggle-vis" type="button" onclick="toggleVis()" title="Token anzeigen/verbergen">👁</button>
+        <button class="toggle-vis" type="button" onclick="toggleVis()">👁</button>
       </div>
       <div class="error" id="error"></div>
-      <button class="save" id="save-btn" onclick="save()">Speichern und starten</button>
-      <p class="note">Dein Token wird nur lokal auf deinem PC gespeichert und nie woanders gesendet.</p>
+      <button class="btn btn-blue" id="save-btn" onclick="save()">Speichern und starten</button>
+      <div class="note">Dein Token wird nur lokal gespeichert.<br>Nie woanders gesendet.</div>
     </div>
 
-    <!-- Erfolg -->
     <div class="success" id="success">
       <div class="success-icon">✅</div>
       <h2>Einrichtung abgeschlossen!</h2>
       <p>Die App laeuft jetzt im Hintergrund.<br>Du kannst dieses Fenster schliessen.</p>
-      <p class="madeby" style="margin-top:16px">made by Fufi</p>
+      <div class="header-tag" style="margin-top:20px">made by Fufi</div>
     </div>
   </div>
 
   <script>
-    // Token-Extractor Code einbetten
-    const EXTRACTOR_CODE = ${JSON.stringify(TOKEN_EXTRACTOR_CODE)};
-    document.getElementById('codeBox').textContent = EXTRACTOR_CODE;
+    // Particles erzeugen
+    (function(){
+      var container=document.getElementById('particles');
+      for(var i=0;i<30;i++){
+        var p=document.createElement('div');
+        p.className='particle';
+        p.style.left=Math.random()*100+'%';
+        p.style.animationDuration=(8+Math.random()*12)+'s';
+        p.style.animationDelay=(Math.random()*10)+'s';
+        p.style.width=p.style.height=(1+Math.random()*2)+'px';
+        container.appendChild(p);
+      }
+    })();
 
-    // Tab-Wechsel
-    function switchTab(tab) {
-      document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
-      document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
-      if (tab === 'guide') {
+    // Token-Code einbetten
+    var EXTRACTOR_CODE=${JSON.stringify(TOKEN_EXTRACTOR_CODE)};
+    document.getElementById('codeBox').textContent=EXTRACTOR_CODE;
+
+    function switchTab(tab){
+      document.querySelectorAll('.tab').forEach(function(t){t.classList.remove('active')});
+      document.querySelectorAll('.tab-content').forEach(function(t){t.classList.remove('active')});
+      if(tab==='guide'){
         document.querySelectorAll('.tab')[0].classList.add('active');
         document.getElementById('tab-guide').classList.add('active');
-      } else {
+      }else{
         document.querySelectorAll('.tab')[1].classList.add('active');
         document.getElementById('tab-token').classList.add('active');
         document.getElementById('token').focus();
       }
     }
 
-    // Code kopieren
-    function copyCode() {
-      const btn = document.getElementById('copyBtn');
-      navigator.clipboard.writeText(EXTRACTOR_CODE).then(() => {
-        btn.textContent = '✅ Kopiert!';
-        btn.disabled = true;
-        setTimeout(() => { btn.textContent = '📋 Code kopieren'; btn.disabled = false; }, 2000);
-      }).catch(() => {
-        const ta = document.createElement('textarea');
-        ta.value = EXTRACTOR_CODE;
-        document.body.appendChild(ta);
-        ta.select();
-        document.execCommand('copy');
+    function copyCode(){
+      var btn=document.getElementById('copyBtn');
+      navigator.clipboard.writeText(EXTRACTOR_CODE).then(function(){
+        btn.textContent='✅ Kopiert!';btn.disabled=true;
+        setTimeout(function(){btn.textContent='📋 Code kopieren';btn.disabled=false},2500);
+      }).catch(function(){
+        var ta=document.createElement('textarea');ta.value=EXTRACTOR_CODE;
+        ta.style.cssText='position:fixed;opacity:0';
+        document.body.appendChild(ta);ta.select();document.execCommand('copy');
         document.body.removeChild(ta);
-        btn.textContent = '✅ Kopiert!';
-        setTimeout(() => { btn.textContent = '📋 Code kopieren'; }, 2000);
+        btn.textContent='✅ Kopiert!';setTimeout(function(){btn.textContent='📋 Code kopieren'},2500);
       });
     }
 
-    // Token anzeigen/verbergen
-    function toggleVis() {
-      const input = document.getElementById('token');
-      input.type = input.type === 'password' ? 'text' : 'password';
-    }
+    function toggleVis(){var input=document.getElementById('token');input.type=input.type==='password'?'text':'password'}
 
-    const tokenInput = document.getElementById('token');
-    const errorEl = document.getElementById('error');
-    const saveBtn = document.getElementById('save-btn');
+    var tokenInput=document.getElementById('token');
+    var errorEl=document.getElementById('error');
+    var saveBtn=document.getElementById('save-btn');
+    tokenInput.addEventListener('keydown',function(e){if(e.key==='Enter')save()});
 
-    tokenInput.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter') save();
-    });
-
-    // Token speichern
-    async function save() {
-      errorEl.textContent = '';
-      const token = tokenInput.value.trim();
-      if (!token) { errorEl.textContent = 'Bitte gib einen Token ein.'; return; }
-
-      saveBtn.disabled = true;
-      saveBtn.textContent = 'Ueberpruefe...';
-
-      try {
-        const res = await fetch('/setup', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ token }),
-        });
-        const data = await res.json();
-
-        if (data.ok) {
-          document.getElementById('tab-guide').style.display = 'none';
-          document.getElementById('tab-token').style.display = 'none';
-          document.querySelector('.tabs').style.display = 'none';
-          document.getElementById('success').style.display = 'block';
-        } else {
-          errorEl.textContent = data.error || 'Unbekannter Fehler.';
-          saveBtn.disabled = false;
-          saveBtn.textContent = 'Speichern und starten';
-        }
-      } catch {
-        errorEl.textContent = 'Verbindung zum Server fehlgeschlagen. Bitte versuche es erneut.';
-        saveBtn.disabled = false;
-        saveBtn.textContent = 'Speichern und starten';
-      }
+    async function save(){
+      errorEl.textContent='';var token=tokenInput.value.trim();
+      if(!token){errorEl.textContent='Bitte gib einen Token ein.';return}
+      saveBtn.disabled=true;saveBtn.textContent='Ueberpruefe...';
+      try{
+        var res=await fetch('/setup',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({token:token})});
+        var data=await res.json();
+        if(data.ok){
+          document.getElementById('tab-guide').style.display='none';
+          document.getElementById('tab-token').style.display='none';
+          document.querySelector('.tabs').style.display='none';
+          document.getElementById('success').style.display='block';
+        }else{errorEl.textContent=data.error||'Unbekannter Fehler.';saveBtn.disabled=false;saveBtn.textContent='Speichern und starten'}
+      }catch(e){errorEl.textContent='Verbindung fehlgeschlagen.';saveBtn.disabled=false;saveBtn.textContent='Speichern und starten'}
     }
   </script>
 </body>
@@ -295,59 +380,37 @@ const SETUP_HTML = /* html */ `<!DOCTYPE html>
 
 // ── Setup-Server ──────────────────────────────────────────────────────────────
 
-/**
- * Oeffnet eine lokale Browser-Setup-Seite und wartet, bis der User einen gueltigen Token speichert.
- */
 export function runSetup() {
-  return new Promise((resolve) => {
-    const app = express();
+  return new Promise(function(resolve) {
+    var app = express();
     app.use(express.json());
 
-    app.get('/', (_req, res) => res.send(SETUP_HTML));
+    app.get('/', function(_req, res) { res.send(SETUP_HTML); });
 
-    app.post('/setup', async (req, res) => {
-      const { token } = req.body ?? {};
-
+    app.post('/setup', async function(req, res) {
+      var token = (req.body || {}).token;
       if (!token || typeof token !== 'string' || token.length < 20) {
         return res.json({ ok: false, error: 'Token ist zu kurz oder ungueltig.' });
       }
-
       try {
-        const check = await fetch('https://discord.com/api/v9/users/@me', {
-          headers: { Authorization: token },
-        });
-        if (check.status === 401) {
-          return res.json({ ok: false, error: 'Token ungueltig (Discord hat abgelehnt). Bitte ueberpruefen.' });
-        }
-        if (!check.ok) {
-          return res.json({ ok: false, error: `Discord-Fehler ${check.status}. Bitte versuche es spaeter.` });
-        }
-        const user = await check.json();
-        console.log(`[Setup] Token gueltig — eingeloggt als: ${user.username}`);
-      } catch {
-        return res.json({ ok: false, error: 'Verbindung zu Discord fehlgeschlagen. Internet pruefen.' });
-      }
+        var check = await fetch('https://discord.com/api/v9/users/@me', { headers: { Authorization: token } });
+        if (check.status === 401) { return res.json({ ok: false, error: 'Token ungueltig. Bitte ueberpruefen.' }); }
+        if (!check.ok) { return res.json({ ok: false, error: 'Discord-Fehler ' + check.status }); }
+        var user = await check.json();
+        console.log('[Setup] Token gueltig — eingeloggt als: ' + user.username);
+      } catch(e) { return res.json({ ok: false, error: 'Verbindung zu Discord fehlgeschlagen.' }); }
 
       saveToken(token);
       res.json({ ok: true });
-
-      setTimeout(() => {
-        server.close();
-        resolve(token);
-      }, 1500);
+      setTimeout(function() { server.close(); resolve(token); }, 1500);
     });
 
-    let server;
-    server = app.listen(0, '127.0.0.1', () => {
-      const { port } = server.address();
-      const url = `http://127.0.0.1:${port}`;
-      console.log(`[Setup] Browser geoeffnet: ${url}`);
-
-      if (process.platform === 'win32') {
-        spawn('cmd', ['/c', 'start', '', url], { detached: true, stdio: 'ignore' }).unref();
-      } else {
-        spawn('xdg-open', [url], { detached: true, stdio: 'ignore' }).unref();
-      }
+    var server = app.listen(0, '127.0.0.1', function() {
+      var port = server.address().port;
+      var url = 'http://127.0.0.1:' + port;
+      console.log('[Setup] Browser geoeffnet: ' + url);
+      if (process.platform === 'win32') { spawn('cmd', ['/c', 'start', '', url], { detached: true, stdio: 'ignore' }).unref(); }
+      else { spawn('xdg-open', [url], { detached: true, stdio: 'ignore' }).unref(); }
     });
   });
 }
