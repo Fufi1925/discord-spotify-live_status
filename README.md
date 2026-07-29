@@ -29,7 +29,7 @@ Discord Lyrics Status liest den aktuell spielenden Song aus Spotify ueber Window
 
 ## 📥 Download
 
-Gehe zur [**Releases**](https://github.com/Shiin2ii/discord-status-spotify/releases)-Seite und lade `discord-lyrics-status.exe` herunter.
+Gehe zur [**Releases**](https://github.com/Fufi1925/discord-spotify-live_status/releases)-Seite und lade `discord-lyrics-status.exe` herunter.
 
 > Benoetigt Windows 10 oder 11. Keine zusaetzliche Software noetig.
 
@@ -37,7 +37,7 @@ Gehe zur [**Releases**](https://github.com/Shiin2ii/discord-status-spotify/relea
 
 ## 🚀 Schnellstart
 
-1. **Download** `discord-lyrics-status.exe` von [Releases](https://github.com/Shiin2ii/discord-status-spotify/releases)
+1. **Download** `discord-lyrics-status.exe` von [Releases](https://github.com/Fufi1925/discord-spotify-live_status/releases)
 2. **Ausfuehren** — beim ersten Start oeffnet sich ein Browser-Fenster
 3. **Discord-User-Token eingeben** und auf _Speichern und starten_ klicken
 4. **Musik auf Spotify spielen** — Lyrics erscheinen in Echtzeit im Discord-Status
