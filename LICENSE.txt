@@ -1,0 +1,117 @@
+Discord Lyrics Status — Lizenzvertrag
+========================================
+
+Copyright (c) 2025 Fufi. Alle Rechte vorbehalten.
+
+ARTIKEL 1 — EIGENTUMSRECHTE
+-----------------------------
+Dieser Softwarecode und alle dazugehörigen Dateien, inklusive aber nicht
+beschränkt auf Quellcode, Bilder, Dokumentation, Skripte und Konfigurationen,
+sind geistiges Eigentum von Fufi ("Rechteinhaber").
+
+Der Rechteinhaber besitzt alle Urheberrechte, Nutzungsrechte und sonstigen
+geistigen Eigentumsrechte an dieser Software gemäß dem deutschen Urheberrecht
+(UrhG) sowie allen anwendbaren internationalen Urheberrechtsgesetzen.
+
+ARTIKEL 2 — ERLAUBTE NUTZUNG
+------------------------------
+Diese Software darf NUR für den persönlichen, nicht-kommerziellen Gebrauch
+heruntergeladen und ausgeführt werden.
+
+Der Nutzer ist berechtigt:
+  (a) Die Software für den persönlichen Gebrauch auf einem eigenen Gerät
+      auszuführen
+
+Der Nutzer ist NICHT berechtigt:
+  (a) Den Quellcode ganz oder teilweise zu kopieren, zu reproduzieren oder
+      zu duplizieren
+  (b) Den Quellcode zu verändern, abzuwandeln, abzuleiten oder
+      Reverse-Engineering zu betreiben
+  (c) Die Software ganz oder teilweise zu veröffentlichen, verteilen,
+      weiterzugeben, zu verkaufen, zu vermieten oder zu lizenzieren
+  (d) Die Software für kommerzielle Zwecke zu nutzen
+  (e) Die Software als Grundlage für eigene Projekte zu verwenden
+  (f) Urheberrechtshinweise, Marken oder Lizenzhinweise zu entfernen oder
+      zu verändern
+  (g) Die Software auf öffentliche Plattformen (GitHub, GitLab, Pastebin,
+      Discord, Foren, etc.) hochzuladen oder zu teilen
+  (h) Dritten Zugriff auf die Software oder den Quellcode zu gewähren
+
+ARTIKEL 3 — VERBOT DER WEITERGABE
+-----------------------------------
+Die Weitergabe, Verbreitung oder Veröffentlichung dieser Software oder
+von Teilen davon in jeglicher Form — ob kostenlos oder gegen Entgelt —
+ist ausdrücklich untersagt.
+
+Dies gilt insbesondere für:
+  - Upload auf Versionskontrollsysteme (GitHub, GitLab, Bitbucket, etc.)
+  - Sharing über Dateihosting-Dienste (Mega, Dropbox, Google Drive, etc.)
+  - Veröffentlichung in Foren, Chats, Social Media oder Pastebin-Diensten
+  - Einbindung in andere Softwareprojekte
+  - Verkauf, Vermietung oder Sublicenzierung
+
+ARTIKEL 4 — SCHUTZ DES QUELLCODES
+-----------------------------------
+Der Quellcode dieser Software ist vertraulich. Der Nutzer verpflichtet sich,
+alle zumutbaren Maßnahmen zu ergreifen, um den Quellcode vor unbefugtem
+Zugriff, Kopieren oder Offenlegung zu schützen.
+
+ARTIKEL 5 — GESETZLICHE FOLGEN BEI VERSTÖSSEN
+------------------------------------------------
+Jede Verletzung dieser Lizenz stellt eine Urheberrechtsverletzung nach
+§ 97 UrhG dar und berechtigt den Rechteinhaber zu:
+
+  (a) Unterlassungsanspruch (§ 97 Abs. 1 UrhG)
+      Der Rechteinhaber kann gerichtlich die sofortige Einstellung der
+      Verletzung fordern.
+
+  (b) Schadensersatzanspruch (§ 97 Abs. 2 UrhG)
+      Der Rechteinhaber kann Schadensersatz für alle entstandenen Schäden
+      geltend machen, einschließlich entgangenen Gewinns.
+
+  (c) Auskunftanspruch (§ 101 UrhG)
+      Der Rechteinhaber kann Auskunft über Herkunft und Verbreitungsweg
+      der rechtswidrig genutzten Software verlangen.
+
+  (d) Vernichtungsanspruch (§ 98 UrhG)
+      Der Rechteinhaber kann die Vernichtung aller rechtswidrig hergestellten
+      Kopien verlangen.
+
+  (e) Strafrechtliche Verfolgung (§ 106 UrhG)
+      Urheberrechtsverletzungen können mit Freiheitsstrafe bis zu 3 Jahren
+      oder Geldstrafe geahndet werden. In gewerblichem Ausmaß bis zu 5 Jahre
+      (§ 108a UrhG).
+
+Zusätzlich gelten die Bestimmungen des deutschen Urheberrechtsgesetzes (UrhG)
+sowie die EU-Directive 2019/790 (DSM-Richtlinie) in voller Höhe.
+
+ARTIKEL 6 — MARKENRECHTE
+--------------------------
+Der Name "Fufi", "Discord Lyrics Status" und alle zugehörigen Logos,
+Designs und Marken sind Eigentum des Rechteinhabers. Die Nutzung dieser
+Marken ohne ausdrückliche schriftliche Genehmigung ist untersagt.
+
+ARTIKEL 7 — HAFTUNGSAUSSCHLUSS
+---------------------------------
+Die Software wird "wie besehen" ohne jegliche Gewährleistung bereitgestellt.
+Der Rechteinhaber übernimmt keine Haftung für Schäden, die durch die Nutzung
+der Software entstehen, soweit dies gesetzlich zulässig ist.
+
+ARTIKEL 8 — GELTENDES RECHT
+-----------------------------
+Auf diesen Lizenzvertrag findet das Recht der Bundesrepublik Deutschland
+Anwendung. Ausschließlicher Gerichtsstand ist der Wohnort des Rechteinhabers.
+
+ARTIKEL 9 — ÄNDERUNGEN
+------------------------
+Der Rechteinhaber behält sich das Recht vor, diese Lizenz jederzeit zu
+ändern. Die jeweils aktuelle Version der Lizenz ist verbindlich.
+
+========================================
+
+DURCH DIE NUTZUNG DIESER SOFTWARE ERKENNEN SIE DIESE LIZENZ
+ALS VERBINDLICH AN.
+
+Bei Fragen oder Verstoßmeldungen wenden Sie sich an den Rechteinhaber.
+
+========================================
